@@ -92,7 +92,7 @@ function SubmitButton({
       })}>
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? '#FFFFFF' : '#007AFF'}
+          color={variant === 'primary' ? '#FFFFFF' : '#0C2442'}
           size={size === 'small' ? 'small' : 'small'}
         />
       ) : (
@@ -117,8 +117,8 @@ const styles = StyleSheet.create({
   },
   // Variants
   primary: {
-    backgroundColor: '#007AFF',
-    shadowColor: '#007AFF',
+    backgroundColor: '#0C2442',
+    shadowColor: '#0C2442',
     shadowOffset: {
       width: 0,
       height: 4,

@@ -3,7 +3,7 @@
  * @format
  */
 
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -13,9 +13,12 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Image,
 } from 'react-native';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {SubmitButton} from '../components';
+import { Images, SVGs } from '../assets';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SubmitButton } from '../components';
+import FloatingPhoneInput from '../components/FloatingPhoneInput';
 
 function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -23,6 +26,9 @@ function LoginScreen() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const insets = useSafeAreaInsets();
+  const [language, setLanguage] = useState<'en' | 'ar'>('en');
+  const [isLanguageOpen, setIsLanguageOpen] = useState(false);
+
 
   const handleLogin = async () => {
     // Simple validation
@@ -46,102 +52,216 @@ function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <View
-        style={[
-          styles.content,
-          {
-            paddingTop: Math.max(insets.top, 20),
-            paddingBottom: insets.bottom,
-          },
-        ]}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>Welcome Back</Text>
-          <Text style={styles.subtitle}>Sign in to continue</Text>
+    <View style={{ flex: 1 }}>
+      <View style={styles.container}>
+        <View style={StyleSheet.absoluteFill}>
+          <SVGs.LoginBG width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
         </View>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          <View style={styles.container}>
+            {/* <View style={StyleSheet.absoluteFill}>
+            <SVGs.LoginBG width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+          </View> */}
+            <View
+              style={[
+                styles.content,
+                {
+                  paddingTop: Math.max(insets.top, 5),
+                  paddingBottom: insets.bottom,
+                },
+              ]}>
+              {/* Header */}
+              <View style={styles.languageHeader}>
+                <TouchableOpacity
+                  style={styles.languageButton}
+                  onPress={() => setIsLanguageOpen(!isLanguageOpen)}
+                >
+                  <Text style={styles.languageTitle}>
+                    {language === 'en' ? 'English' : 'Arabic'}
+                  </Text>
+                  <SVGs.arrow_down style={{ margin: 5, marginBottom: 10 }} />
+                </TouchableOpacity>
 
-        {/* Form */}
-        <View style={styles.form}>
-          {/* Email Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Enter your email"
-              placeholderTextColor="#999"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              editable={!isLoading}
-            />
-          </View>
+                {/* Dropdown menu */}
+                {isLanguageOpen && (
+                  <View style={styles.languageDropdown}>
+                    {language !== 'en' && (
+                      <TouchableOpacity
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setLanguage('en');
+                          setIsLanguageOpen(false);
+                          // TODO: update app language
+                        }}
+                      >
+                        <Text style={styles.languageTitle}>English</Text>
+                      </TouchableOpacity>
+                    )}
+                    {language !== 'ar' && (
+                      <TouchableOpacity
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setLanguage('ar');
+                          setIsLanguageOpen(false);
+                          // TODO: update app language
+                        }}
+                      >
+                        <Text style={styles.languageTitle}>Arabic</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                )}
+              </View>
 
-          {/* Password Input */}
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>Password</Text>
-            <View style={styles.passwordContainer}>
-              <TextInput
-                style={styles.passwordInput}
-                placeholder="Enter your password"
-                placeholderTextColor="#999"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!isPasswordVisible}
-                autoCapitalize="none"
-                editable={!isLoading}
-              />
-              <TouchableOpacity
-                style={styles.eyeIcon}
-                onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                disabled={isLoading}>
-                <Text style={styles.eyeIconText}>
-                  {isPasswordVisible ? '👁️' : '👁️‍🗨️'}
-                </Text>
-              </TouchableOpacity>
+              <View style={styles.header}>
+                <Image
+                  source={Images.global_pay_logo}
+                  style={styles.logo} />
+                <Text style={styles.title}>Welcome to Global Pay</Text>
+                <Text style={styles.subtitle}>Login</Text>
+              </View>
+
+              {/* Form */}
+              <View style={styles.form}>
+                {/* Email Input */}
+                <FloatingPhoneInput
+                  value={email}
+                  onChangeText={setEmail}
+                  disabled={isLoading}
+                />
+
+                {/* Password Input */}
+                <View style={styles.inputContainer}>
+                  <View style={styles.passwordContainer}>
+                    <TextInput
+                      style={styles.passwordInput}
+                      placeholder="Enter PIN"
+                      placeholderTextColor="#999"
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!isPasswordVisible}
+                      autoCapitalize="none"
+                      editable={!isLoading} />
+                    <TouchableOpacity
+                      style={styles.eyeIcon}
+                      onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                      disabled={isLoading}>
+                      <Text style={styles.eyeIconText}>
+                        {isPasswordVisible ? '👁️' : '👁️‍🗨️'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+                <View style={styles.languageHeader}>
+                  <TouchableOpacity
+                    onPress={() => console.log('Forgot PIN')}>
+                    <Text style={styles.forgotPinTitle}>
+                      Forgot PIN ?
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                {/* Login Button */}
+                <SubmitButton
+                  title="Login"
+                  onPress={handleLogin}
+                  loading={isLoading}
+                  variant="primary"
+                  size="medium" />
+              </View>
             </View>
           </View>
-
-          {/* Login Button */}
-          <SubmitButton
-            title="Sign in"
-            onPress={handleLogin}
-            loading={isLoading}
-            variant="primary"
-            size="medium"
-          />
+        </KeyboardAvoidingView>
+        <View style={styles.dontHaveAccountContainer}>
+          <Text style={styles.dontHaveAccountTitle}>Don't have an account?</Text>
+          <Text style={styles.dontHaveAccountTitle}>Register now</Text>
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  phoneContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: '#fff',
+  },
+
+  prefixText: {
+    fontSize: 16,
+    color: '#333',
+    marginRight: 8,
+  },
+
+  phoneInput: {
+    flex: 1,
+    fontSize: 16,
+    paddingVertical: 12,
+    color: '#000',
+  },
+
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
   },
   content: {
     flex: 1,
     paddingHorizontal: 24,
+    justifyContent: 'flex-start',
+  },
+  dontHaveAccountContainer: {
+    flexDirection: "column",
     justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20
+  },
+  dontHaveAccountTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#FFFFFF',
+    marginBottom: 10
   },
   header: {
+    marginBottom: 20,
+    alignItems: 'center'
+  },
+  languageTitle: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#FFFFFF',
+    marginBottom: 10,
+  },
+  forgotPinTitle: {
+    fontSize: 12,
+    fontWeight: '400',
+    color: '#FFFFFF',
     marginBottom: 40,
-    alignItems: 'center',
+  },
+  logo: {
+    width: '70%',
+    height: 90,
+    marginTop: 20,
+    marginBottom: 8,
+    resizeMode: 'contain',
   },
   title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1A1A1A',
-    marginBottom: 8,
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#FFFFFF',
+    marginBottom: 10,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666',
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    marginBottom: 40
   },
   form: {
     width: '100%',
@@ -152,7 +272,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1A1A1A',
+    color: '#FFFFFF',
     marginBottom: 8,
   },
   input: {
@@ -161,7 +281,7 @@ const styles = StyleSheet.create({
     borderColor: '#E0E0E0',
     borderRadius: 12,
     paddingHorizontal: 16,
-    fontSize: 16,
+    fontSize: 14,
     color: '#1A1A1A',
     backgroundColor: '#FAFAFA',
   },
@@ -177,7 +297,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 52,
     paddingHorizontal: 16,
-    fontSize: 16,
+    fontSize: 14,
     color: '#1A1A1A',
   },
   eyeIcon: {
@@ -187,7 +307,32 @@ const styles = StyleSheet.create({
   eyeIconText: {
     fontSize: 20,
   },
+  languageButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  languageHeader: {
+    marginTop: 5,
+    alignItems: 'flex-end',
+    position: 'relative', // important for absolute dropdown
+  },
+  languageDropdown: {
+    position: 'absolute', // overlay
+    top: 28,              // distance from header text
+    right: 0,             // align to the right
+    backgroundColor: '#FFFFFF22',
+    borderRadius: 8,
+    overflow: 'hidden',
+    zIndex: 100,          // make sure it's above other content
+  },
+  dropdownItem: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+  },
+
+
 });
+
 
 export default LoginScreen;
 
