@@ -1,5 +1,6 @@
 import LoginBG from './images/loginBG.svg';
 import arrow_down from './images/arrow_down.svg';
+import nav_back_icon from './images/nav_back_icon.svg';
 
 // import global_pay_logo from './images/globalpay_logo.svg';
 
@@ -17,6 +18,6 @@ export const Images = {
  */
 export const SVGs = {
     LoginBG,
-    arrow_down
-
+    arrow_down,
+    nav_back_icon
 };

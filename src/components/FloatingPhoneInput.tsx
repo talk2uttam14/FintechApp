@@ -10,6 +10,8 @@ import {
 
 const OMAN_MOBILE_REGEX = /^[79]\d{7}$/;
 
+
+
 interface Props {
     value: string;
     onChangeText: (text: string) => void;
@@ -49,7 +51,7 @@ const FloatingPhoneInput: React.FC<Props> = ({
     const labelStyle = {
         top: animatedLabel.interpolate({
             inputRange: [0, 1],
-            outputRange: [18, -8],
+            outputRange: [18, 8],
         }),
         fontSize: animatedLabel.interpolate({
             inputRange: [0, 1],
@@ -122,11 +124,10 @@ const styles = StyleSheet.create({
         color: '#333',
     },
     label: {
-        position: 'absolute',
+        flexDirection: 'row',
+        alignItems: 'center',
         left: 0,
-        paddingTop: 5,
-        color: '#999',
-
+        color: '#999'
     },
     input: {
         height: 40,

@@ -15,25 +15,29 @@ import {
   Alert,
   Image,
 } from 'react-native';
-import { Images, SVGs } from '../assets';
+import { Images, SVGs } from '../../assets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { SubmitButton } from '../components';
-import FloatingPhoneInput from '../components/FloatingPhoneInput';
+import { SubmitButton } from '../../components';
+import FloatingPhoneInput from '../../components/FloatingPhoneInput';
+import { useNavigation } from '@react-navigation/native';
+import { ROUTES } from '../../Navigation/Routes';
+import { useAuthVM } from '../../ViewModels/userAuthViewModel';
 
-function LoginScreen() {
-  const [email, setEmail] = useState('');
+function LoginMobileScreen() {
+  const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const insets = useSafeAreaInsets();
   const [language, setLanguage] = useState<'en' | 'ar'>('en');
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
-
+  const navigation = useNavigation();
+  const { login } = useAuthVM();
 
   const handleLogin = async () => {
     // Simple validation
-    if (!email.trim()) {
-      Alert.alert('Error', 'Please enter your email address');
+    if (!mobile.trim()) {
+      Alert.alert('Error', 'Please enter your mobile number');
       return;
     }
 
@@ -47,7 +51,9 @@ function LoginScreen() {
     // Simulate API call (replace with real API later)
     setTimeout(() => {
       setIsLoading(false);
-      Alert.alert('Success', 'Login successful!');
+      login()
+      // Alert.alert('Success', 'Login successful!');
+      // navigation.navigate('DemoScreen' as never);
     }, 1500);
   };
 
@@ -55,11 +61,16 @@ function LoginScreen() {
     <View style={{ flex: 1 }}>
       <View style={styles.container}>
         <View style={StyleSheet.absoluteFill}>
-          <SVGs.LoginBG width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+          <SVGs.LoginBG
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMid slice"
+          />
         </View>
         <KeyboardAvoidingView
           style={styles.container}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
           <View style={styles.container}>
             {/* <View style={StyleSheet.absoluteFill}>
             <SVGs.LoginBG width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
@@ -71,7 +82,8 @@ function LoginScreen() {
                   paddingTop: Math.max(insets.top, 5),
                   paddingBottom: insets.bottom,
                 },
-              ]}>
+              ]}
+            >
               {/* Header */}
               <View style={styles.languageHeader}>
                 <TouchableOpacity
@@ -116,9 +128,7 @@ function LoginScreen() {
               </View>
 
               <View style={styles.header}>
-                <Image
-                  source={Images.global_pay_logo}
-                  style={styles.logo} />
+                <Image source={Images.global_pay_logo} style={styles.logo} />
                 <Text style={styles.title}>Welcome to Global Pay</Text>
                 <Text style={styles.subtitle}>Login</Text>
               </View>
@@ -127,8 +137,8 @@ function LoginScreen() {
               <View style={styles.form}>
                 {/* Email Input */}
                 <FloatingPhoneInput
-                  value={email}
-                  onChangeText={setEmail}
+                  value={mobile}
+                  onChangeText={setMobile}
                   disabled={isLoading}
                 />
 
@@ -140,14 +150,24 @@ function LoginScreen() {
                       placeholder="Enter PIN"
                       placeholderTextColor="#999"
                       value={password}
-                      onChangeText={setPassword}
+                      onChangeText={text => {
+                        const digitsOnly = text.replace(/[^0-9]/g, '');
+                        if (digitsOnly.length <= 4) {
+                          setPassword(digitsOnly);
+                        }
+                      }}
                       secureTextEntry={!isPasswordVisible}
                       autoCapitalize="none"
-                      editable={!isLoading} />
+                      editable={!isLoading}
+                    />
                     <TouchableOpacity
                       style={styles.eyeIcon}
-                      onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                      disabled={isLoading}>
+                      onPress={() => {
+                        console.log(password);
+                        setIsPasswordVisible(!isPasswordVisible);
+                      }}
+                      disabled={isLoading}
+                    >
                       <Text style={styles.eyeIconText}>
                         {isPasswordVisible ? '👁️' : '👁️‍🗨️'}
                       </Text>
@@ -155,11 +175,8 @@ function LoginScreen() {
                   </View>
                 </View>
                 <View style={styles.languageHeader}>
-                  <TouchableOpacity
-                    onPress={() => console.log('Forgot PIN')}>
-                    <Text style={styles.forgotPinTitle}>
-                      Forgot PIN ?
-                    </Text>
+                  <TouchableOpacity onPress={() => console.log('Forgot PIN')}>
+                    <Text style={styles.forgotPinTitle}>Forgot PIN ?</Text>
                   </TouchableOpacity>
                 </View>
 
@@ -169,13 +186,16 @@ function LoginScreen() {
                   onPress={handleLogin}
                   loading={isLoading}
                   variant="primary"
-                  size="medium" />
+                  size="medium"
+                />
               </View>
             </View>
           </View>
         </KeyboardAvoidingView>
         <View style={styles.dontHaveAccountContainer}>
-          <Text style={styles.dontHaveAccountTitle}>Don't have an account?</Text>
+          <Text style={styles.dontHaveAccountTitle}>
+            Don't have an account?
+          </Text>
           <Text style={styles.dontHaveAccountTitle}>Register now</Text>
         </View>
       </View>
@@ -217,20 +237,20 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   dontHaveAccountContainer: {
-    flexDirection: "column",
+    flexDirection: 'column',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20
+    marginBottom: 20,
   },
   dontHaveAccountTitle: {
     fontSize: 16,
     fontWeight: '500',
     color: '#FFFFFF',
-    marginBottom: 10
+    marginBottom: 10,
   },
   header: {
     marginBottom: 20,
-    alignItems: 'center'
+    alignItems: 'center',
   },
   languageTitle: {
     fontSize: 16,
@@ -261,7 +281,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     color: '#FFFFFF',
-    marginBottom: 40
+    marginBottom: 40,
   },
   form: {
     width: '100%',
@@ -318,21 +338,17 @@ const styles = StyleSheet.create({
   },
   languageDropdown: {
     position: 'absolute', // overlay
-    top: 28,              // distance from header text
-    right: 0,             // align to the right
+    top: 28, // distance from header text
+    right: 0, // align to the right
     backgroundColor: '#FFFFFF22',
     borderRadius: 8,
     overflow: 'hidden',
-    zIndex: 100,          // make sure it's above other content
+    zIndex: 100, // make sure it's above other content
   },
   dropdownItem: {
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-
-
 });
 
-
-export default LoginScreen;
-
+export default LoginMobileScreen;
